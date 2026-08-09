@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulse-board"
+version = "0.1.0"
+description = "A tiny status dashboard for the services we monitor."
+requires-python = ">=3.12"
+dependencies = ["flask>=3.0"]
+
+[tool.setuptools]
+packages = ["pulse"]
+py-modules = ["app"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"

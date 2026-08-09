@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pulse-board</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <h1>pulse-board</h1>
+    <p>last 24 hours &middot; checked hourly</p>
+  </header>
+  <main>
+    {% for svc in services %}
+    <section class="service {{ 'up' if svc.up else 'down' }}">
+      <div class="head">
+        <span class="dot"></span>
+        <h2>{{ svc.name }}</h2>
+        <span class="status">{{ 'operational' if svc.up else 'down' }}</span>
+      </div>
+      <dl>
+        <div><dt>uptime</dt><dd>{{ svc.uptime }}%</dd></div>
+        <div><dt>recent failures</dt><dd>{{ svc.recent_failures }}</dd></div>
+        <div><dt>worst latency</dt><dd>{{ svc.worst_latency }} ms</dd></div>
+      </dl>
+      <div class="history">
+        {% for row in svc.rows %}
+        <div class="row">
+          {% for check in row %}<span class="tick {{ 'ok' if check.ok else 'fail' }}" title="{{ check.t }} &middot; {{ check.latency_ms }} ms"></span>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+</body>
+</html>

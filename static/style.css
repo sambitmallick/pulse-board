@@ -1,0 +1,66 @@
+:root {
+  --bg: #0c1210;
+  --surface: #151e18;
+  --line: #24322a;
+  --ink: #e4ece6;
+  --muted: #8fa89a;
+  --ok: #3ddc84;
+  --fail: #e0564f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+  padding: 40px 20px;
+}
+
+header { max-width: 760px; margin: 0 auto 28px; }
+header h1 { margin: 0; font-size: 26px; letter-spacing: 0.04em; }
+header h1::before { content: "\25B8 "; color: var(--ok); }
+header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.service {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 18px 20px;
+}
+
+.head { display: flex; align-items: center; gap: 10px; }
+.head h2 { margin: 0; font-size: 17px; flex: 1; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.service.up .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+.service.down .dot { background: var(--fail); box-shadow: 0 0 8px var(--fail); }
+.status { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+.service.down .status { color: var(--fail); }
+
+dl {
+  display: flex;
+  gap: 28px;
+  margin: 14px 0;
+}
+dt { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+dd { margin: 2px 0 0; font-size: 18px; }
+
+.history { display: flex; flex-direction: column; gap: 4px; }
+.row { display: flex; gap: 4px; }
+.tick {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--ok);
+  opacity: 0.85;
+}
+.tick.fail { background: var(--fail); }
