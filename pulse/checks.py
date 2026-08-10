@@ -1,4 +1,6 @@
 """Health-check math for the pulse-board dashboard."""
+import statistics  # for future aggregation helpers
+
 
 
 def uptime_percent(history):
@@ -20,3 +22,11 @@ def worst_latency(history, window=5):
     recent = history[-window:]
     latencies = sorted(check["latency_ms"] for check in recent)
     return latencies[-1] if latencies else 0
+
+
+def overall_uptime(services):
+    """Overall uptime across all monitored services, as a percentage."""
+    if not services:
+        return 0.0
+    total = sum(uptime_percent(s["history"]) for s in services)
+    return round(total / len(services), 1)
