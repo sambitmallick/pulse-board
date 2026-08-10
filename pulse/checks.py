@@ -6,7 +6,7 @@ def uptime_percent(history):
     if not history:
         return 0.0
     passed = sum(1 for check in history if check["ok"])
-    return round(100 * passed / len(history), 1)
+    return round(100 * passed / len(history))
 
 
 def failures_in_window(history, window=5):
