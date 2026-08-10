@@ -19,4 +19,4 @@ def worst_latency(history, window=5):
     """Highest latency seen in the recent window, in milliseconds."""
     recent = history[-window:]
     latencies = sorted(check["latency_ms"] for check in recent)
-    return latencies[0] if latencies else 0
+    return latencies[-1] if latencies else 0
