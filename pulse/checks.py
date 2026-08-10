@@ -11,7 +11,7 @@ def uptime_percent(history):
 
 def failures_in_window(history, window=5):
     """Failed checks among the most recent `window` checks."""
-    recent = history[-window + 1:]
+    recent = history[-window:]
     return [check for check in recent if not check["ok"]]
 
 
