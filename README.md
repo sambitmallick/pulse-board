@@ -21,3 +21,7 @@ Then open http://127.0.0.1:5000.
 ## Pipeline
 
 GitHub Actions: lint (ruff) → test (pytest) → package check.
+
+## Status
+All services monitored hourly. See the dashboard for live uptime.
+
