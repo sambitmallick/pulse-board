@@ -1,0 +1,51 @@
+# .github/workflows/ai-review.yml
+# Instant AI code review: fires the moment a pull request opens.
+#
+# WHY self-hosted: the review runs Claude with your LOCAL subscription (no API
+# key, no per-token bill). A GitHub-hosted runner can't reach that credential,
+# so it would need a paid API key. Self-hosted = $0 per review -- but the cost
+# moves to SECURITY: a self-hosted runner on a PUBLIC repo can run code from
+# fork pull requests on your machine. Mitigations below.
+name: AI PR Review
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+# Least privilege: the job can READ the code and WRITE a review comment. Nothing
+# else. On a fork PR, GitHub downgrades this token to read-only automatically --
+# so a fork can't post (a feature, not a bug), and secrets are withheld.
+permissions:
+  contents: read
+  pull-requests: write
+
+# One review in flight per PR; a new push cancels the previous run.
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: [self-hosted]
+    timeout-minutes: 10
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v5
+
+      - name: Review the pull request with Claude
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          python .github/scripts/ai_review.py --repo-slug "${{ github.repository }}" --pr $env:PR_NUMBER
+
+# SECURITY NOTES (self-hosted runner on a public repo):
+#  - Repo Settings > Actions > "Require approval for all outside collaborators"
+#    (or "...for all external contributors") so fork PRs don't auto-run on your
+#    runner.
+#  - This job never executes PR code -- it only reads the diff and the files.
+#    That keeps the review itself safe; the exposure is the runner process.
+#  - Never expose real secrets to pull_request-triggered jobs. GITHUB_TOKEN is
+#    auto-scoped down on forks; keep it that way.
+#  - For untrusted contributors at scale, use ephemeral / sandboxed runners.
