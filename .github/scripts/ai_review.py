@@ -18,12 +18,29 @@ From the DevOps Autopilot channel -- youtube.com/@DevOpsAutopilot
 
 import argparse
 import json
+import glob
+import os
 import shutil
 import subprocess
 import sys
 
 REVIEW_MARKER = "### AI review (second opinion"   # how we spot our own review
 CONTEXT_TOOLS = "Read,Grep,Glob"   # read-only: it can study the code, not edit
+
+
+def find_claude():
+    """Locate the Claude CLI: PATH first, then the two install locations a
+    self-hosted runner may not have on its PATH."""
+    exe = shutil.which("claude")
+    if exe:
+        return exe
+    local = os.path.expanduser(r"~\.local\bin\claude.exe")
+    if os.path.exists(local):
+        return local
+    ext = sorted(glob.glob(os.path.expanduser(
+        r"~\.vscode\extensions\anthropic.claude-code-*"
+        r"\resources\native-binary\claude.exe")))
+    return ext[-1] if ext else "claude"
 
 PROMPT = """You are a senior software engineer reviewing a pull request. The
 repository is checked out in your working directory at the PR's revision -- you
@@ -82,7 +99,7 @@ def review_pr(slug, pr):
     print("[review] handing the diff + the checked-out code to Claude "
           "(read-only -- it studies the code, never edits or approves)...",
           flush=True)
-    claude = shutil.which("claude") or "claude"
+    claude = find_claude()
     review = sh([claude, "-p", PROMPT.format(diff=diff[:12000]),
                  "--allowedTools", CONTEXT_TOOLS,
                  "--permission-mode", "acceptEdits"]).strip()
