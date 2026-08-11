@@ -20,3 +20,8 @@ def worst_latency(history, window=5):
     recent = history[-window:]
     latencies = sorted(check["latency_ms"] for check in recent)
     return latencies[-1] if latencies else 0
+
+
+def total_downtime(history):
+    """How many checks over the last 24 hours failed (the service was down)."""
+    return sum(1 for check in history if not check)

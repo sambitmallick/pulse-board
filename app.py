@@ -4,7 +4,12 @@ from itertools import batched
 
 from flask import Flask, jsonify, render_template
 
-from pulse.checks import failures_in_window, uptime_percent, worst_latency
+from pulse.checks import (
+    failures_in_window,
+    total_downtime,
+    uptime_percent,
+    worst_latency,
+)
 from pulse.store import SERVICES
 
 app = Flask(__name__)
@@ -18,6 +23,7 @@ def _service_view(svc):
         "uptime": uptime_percent(history),
         "recent_failures": len(failures_in_window(history)),
         "worst_latency": worst_latency(history),
+        "downtime": total_downtime(history),
         "rows": [list(row) for row in batched(history, 12)],
     }
 
