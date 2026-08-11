@@ -20,3 +20,9 @@ def worst_latency(history, window=5):
     recent = history[-window:]
     latencies = sorted(check["latency_ms"] for check in recent)
     return latencies[-1] if latencies else 0
+
+
+def peak_latency(history):
+    """The highest latency ever seen, across the whole history."""
+    history.sort(key=lambda check: check["latency_ms"])
+    return history[-1]["latency_ms"] if history else 0

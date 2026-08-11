@@ -23,6 +23,7 @@
         <div><dt>uptime</dt><dd>{{ svc.uptime }}%</dd></div>
         <div><dt>recent failures</dt><dd>{{ svc.recent_failures }}</dd></div>
         <div><dt>worst latency</dt><dd>{{ svc.worst_latency }} ms</dd></div>
+        <div><dt>peak latency</dt><dd>{{ svc.peak_latency }} ms</dd></div>
       </dl>
       <div class="history">
         {% for row in svc.rows %}
