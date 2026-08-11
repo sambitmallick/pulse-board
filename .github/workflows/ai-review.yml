@@ -1,51 +1,47 @@
 # .github/workflows/ai-review.yml
-# Instant AI code review: fires the moment a pull request opens.
+# Instant AI code review — now running on Kubernetes.
 #
-# WHY self-hosted: the review runs Claude with your LOCAL subscription (no API
-# key, no per-token bill). A GitHub-hosted runner can't reach that credential,
-# so it would need a paid API key. Self-hosted = $0 per review -- but the cost
-# moves to SECURITY: a self-hosted runner on a PUBLIC repo can run code from
-# fork pull requests on your machine. Mitigations below.
+# Same trigger as before (a pull request opens), but `runs-on` no longer points
+# at a laptop. It points at an ARC runner scale set: Actions Runner Controller
+# spins up a FRESH runner pod in the cluster for this one job, runs the review,
+# then destroys the pod. Ephemeral, isolated, and it scales to zero when idle.
 name: AI PR Review
 
 on:
   pull_request:
     types: [opened, reopened, synchronize]
 
-# Least privilege: the job can READ the code and WRITE a review comment. Nothing
-# else. On a fork PR, GitHub downgrades this token to read-only automatically --
-# so a fork can't post (a feature, not a bug), and secrets are withheld.
 permissions:
   contents: read
   pull-requests: write
 
-# One review in flight per PR; a new push cancels the previous run.
 concurrency:
   group: ai-review-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   review:
-    runs-on: [self-hosted]
+    runs-on: k8s-runners            # the ephemeral Kubernetes runner scale set
     timeout-minutes: 10
     steps:
       - name: Check out the pull request
         uses: actions/checkout@v5
 
       - name: Review the pull request with Claude
-        shell: powershell
+        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          python .github/scripts/ai_review.py --repo-slug "${{ github.repository }}" --pr $env:PR_NUMBER
+          # The runner pod mounts the Claude subscription credential (free).
+          # In production you would mount an Anthropic API key here instead.
+          mkdir -p "$HOME/.claude"
+          cp /opt/claude-creds/.credentials.json "$HOME/.claude/.credentials.json"
+          python .github/scripts/ai_review.py --repo-slug "${{ github.repository }}" --pr "$PR_NUMBER"
 
-# SECURITY NOTES (self-hosted runner on a public repo):
-#  - Repo Settings > Actions > "Require approval for all outside collaborators"
-#    (or "...for all external contributors") so fork PRs don't auto-run on your
-#    runner.
-#  - This job never executes PR code -- it only reads the diff and the files.
-#    That keeps the review itself safe; the exposure is the runner process.
-#  - Never expose real secrets to pull_request-triggered jobs. GITHUB_TOKEN is
-#    auto-scoped down on forks; keep it that way.
-#  - For untrusted contributors at scale, use ephemeral / sandboxed runners.
+# WHY KUBERNETES (the production answer a laptop can't give):
+#  - Every job runs in a FRESH, disposable pod. A fork PR can't poison the next
+#    run, because there is no "next run" on the same machine — the pod is gone.
+#  - Isolated: its own namespace + service account, with tight network and
+#    resource limits.
+#  - It scales to zero when idle and up under load. No always-on laptop.
