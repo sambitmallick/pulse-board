@@ -6,3 +6,4 @@
 # `ai_review.py learn` opens; to make it forget one, delete the line.
 #
 # Learned conventions (one per line, starting with "- ") appear below:
+- Inline numeric policy thresholds in `pulse/checks.py` (e.g. `800` in `is_slow`) are intentional house convention — ops reads them directly in diffs and they vary per-service; do not flag them as magic numbers or suggest extracting named constants.
