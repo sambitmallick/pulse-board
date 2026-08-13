@@ -20,3 +20,17 @@ def worst_latency(history, window=5):
     recent = history[-window:]
     latencies = sorted(check["latency_ms"] for check in recent)
     return latencies[-1] if latencies else 0
+
+
+def flap_count(history):
+    """How many times the service flipped between up and down in this window."""
+    flips = 0
+    for i in range(len(history)):
+        if history[i]["ok"] != history[i - 1]["ok"]:
+            flips += 1
+    return flips
+
+
+def is_flapping(history):
+    """A service is flapping if it changed state too many times recently."""
+    return flap_count(history) > 3
