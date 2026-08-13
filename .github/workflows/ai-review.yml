@@ -1,10 +1,12 @@
 # .github/workflows/ai-review.yml
-# Instant AI code review — now running on Kubernetes.
+# Instant AI code review on Kubernetes — now with a MEMORY.
 #
-# Same trigger as before (a pull request opens), but `runs-on` no longer points
-# at a laptop. It points at an ARC runner scale set: Actions Runner Controller
-# spins up a FRESH runner pod in the cluster for this one job, runs the review,
-# then destroys the pod. Ephemeral, isolated, and it scales to zero when idle.
+# Fires on every pull request, on an ARC ephemeral runner pod (born for this one
+# job, then destroyed). Before it reviews, the reviewer reads
+# `.ai-review/memory.md` — the git-tracked conventions your team has taught it —
+# and will not re-flag anything there. When you overrule a nit, `ai_review.py
+# learn` opens a pull request to add the rule, so even its memory is a merge you
+# approve.
 name: AI PR Review
 
 on:
@@ -37,7 +39,8 @@ jobs:
           # In production you would mount an Anthropic API key here instead.
           mkdir -p "$HOME/.claude"
           cp /opt/claude-creds/.credentials.json "$HOME/.claude/.credentials.json"
-          python .github/scripts/ai_review.py --repo-slug "${{ github.repository }}" --pr "$PR_NUMBER"
+          # It reads .ai-review/memory.md (checked out above) before it reviews.
+          python .github/scripts/ai_review.py review --repo-slug "${{ github.repository }}" --pr "$PR_NUMBER"
 
 # WHY KUBERNETES (the production answer a laptop can't give):
 #  - Every job runs in a FRESH, disposable pod. A fork PR can't poison the next
