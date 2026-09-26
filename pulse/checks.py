@@ -20,3 +20,8 @@ def worst_latency(history, window=5):
     recent = history[-window:]
     latencies = sorted(check["latency_ms"] for check in recent)
     return latencies[-1] if latencies else 0
+
+
+def is_slow(history):
+    """Flag a service whose worst recent latency crosses our slow bar."""
+    return worst_latency(history) > 800
